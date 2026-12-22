@@ -36,13 +36,13 @@ const DIRECTORY_WORKS = {
   data: {
     kicker: "03 · 全国城市高质量发展调研",
     kickerCls: "is-amber",
-    title: "跨年度问卷治理与城市空间分析",
-    desc: "2 年统筹 60+ 调研团队约 8 万有效样本；复盘跨 3 年 159,364 条记录的指标可比性。",
+    title: "大规模用户研究、指标体系与分群洞察",
+    desc: "我统筹 60 多支团队，核查三年问卷，比较不同居民群体的生活体验。",
     primaryHref: "#act-data",
-    primaryText: "查看调研复盘 →",
+    primaryText: "查看研究案例 →",
     primaryCls: "is-amber",
-    extHref: "#act-profile",
-    extText: "行业实践 ↓",
+    extHref: "#survey-outputs",
+    extText: "研究成果 ↓",
   },
 };
 const BANYU_STEPS = [
@@ -209,15 +209,15 @@ const MAPPER_DIMENSIONS = [
   {
     id: "data",
     name: "调研执行、数据分析与指标口径管理",
-    keywords: ["数据", "分析", "调研", "问卷", "指标", "口径", "定量", "qgis", "图表", "复盘", "空间"],
-    evidence: "2 年统筹 60+ 调研团队回收约 8 万份有效样本；对跨 3 年 159,364 条原始问卷做字段与指标定义核查（借助 AI 生成整理脚本），结合 QGIS 空间制图并参编研究专著第九章。",
+    keywords: ["数据", "分析", "调研", "问卷", "指标", "口径", "定量", "visio", "excel", "arcgis", "qgis", "图表", "复盘", "空间", "运营"],
+    evidence: "我统筹 60 多支调研团队，核查三年共 159,364 条原始记录的字段口径。参与专著制图时，我主要用 Visio 和 Excel，少量使用 ArcGIS 和 QGIS。",
     jump: "#act-data",
   },
   {
     id: "industry",
-    name: "B 端企业访谈、业务流程拆解与团队统筹",
-    keywords: ["调研", "访谈", "b端", "业务", "统筹", "规划", "商业", "能源", "行业", "跨部门", "协作"],
-    evidence: "连续 2 年统筹全国 60+ 调研队伍回收约 8 万份有效样本；深入陕西能源绿电及榆阳区重点企业访谈，参编《榆阳区“十五五”数字经济规划》。",
+    name: "团队统筹、实地调研与研究报告撰写",
+    keywords: ["调研", "报告", "统筹", "商业", "能源", "行业", "跨部门", "协作", "运营", "活动"],
+    evidence: "连续 2 年统筹全国 60+ 调研队伍；参与榆阳区“十五五”数字经济调研并撰写调研报告，随队参与陕西能源绿电实地调研并两度受邀参加省级政策研讨会。",
     jump: "#act-profile",
   },
 ];
@@ -241,7 +241,8 @@ document.addEventListener("DOMContentLoaded", () => {
   initBanyuWalkthrough();
   initEvalLab();
   initContextLab();
-  initComparabilityCases();
+  initSurveyFramework();
+
   initChinaMapBanner();
   initExplainableMapper();
   initContactCopy();
@@ -1139,87 +1140,128 @@ function initContextLab() {
 }
 
 /* --------------------------------------------------------------------------
-   7. City Survey 3-Year Schema Evolution & Simulated Scale Alignment Demo
+   7A. V6 Module 2: Interactive 2026 Questionnaire Framework (82 Qs, 6 Dims)
    -------------------------------------------------------------------------- */
-function initCitySurveyLab() {
-  const yearTabs = document.querySelectorAll("[data-year]");
-  const yearStage = document.getElementById("yearStage");
-  const scaleBtns = document.querySelectorAll("[data-scale-mode]");
-  const scaleViz = document.getElementById("scaleViz");
-
-  if (yearTabs.length && yearStage) {
-    function renderYear(yr) {
-      const y = YEAR_SCHEMAS[yr];
-      if (!y) return;
-      yearTabs.forEach((t) => {
-        const act = t.dataset.year === yr;
-        t.classList.toggle("is-active", act);
-        t.setAttribute("aria-selected", String(act));
-      });
-      yearStage.innerHTML = `
-        <div class="ys-metrics">
-          <span>表名：<code>${y.table}</code></span>
-          <span>记录数：${y.rows}</span>
-          <span>字段数：${y.cols}</span>
-        </div>
-        <p style="margin:0;color:var(--ink-2)">${y.summary}</p>
-        <div class="ys-tags">${y.tags.map((t) => `<span>${t}</span>`).join("")}</div>
-      `;
-    }
-    yearTabs.forEach((t) => t.addEventListener("click", () => renderYear(t.dataset.year)));
-    renderYear("2024");
+function initSurveyFramework() {
+  const get = id => document.getElementById(id);
+  const tabs = [...document.querySelectorAll('.s6nav button')];
+  function activate(tab) {
+    tabs.forEach(t=>{
+      const active=t===tab;
+      t.setAttribute('aria-selected',active);
+      t.tabIndex=active?0:-1;
+      get(t.getAttribute('aria-controls')).hidden=!active;
+    });
   }
-
-  if (scaleBtns.length && scaleViz) {
-    const SIM_DATA = {
-      raw: {
-        rows: [
-          { label: "2024（5分制）", val: "3.85 / 5", pct: 38.5 },
-          { label: "2025（5分制）", val: "3.92 / 5", pct: 39.2 },
-          { label: "2026（10分制）", val: "7.60 / 10", pct: 76.0 },
-        ],
-        caption: "2026 年原始均值看似增长约 94%，但满分也从 5 变成了 10。先统一评分范围，再解读差异。",
-        aligned: false,
-      },
-      aligned: {
-        rows: [
-          { label: "2024（标准分）", val: "71.3 / 100", pct: 71.3 },
-          { label: "2025（标准分）", val: "73.0 / 100", pct: 73.0 },
-          { label: "2026（标准分）", val: "73.3 / 100", pct: 73.3 },
-        ],
-        caption: "用（原值 − 1）÷（满分 − 1）× 100 换算。统一范围只消除了尺度差异，跨年比较仍须核查题意、样本结构和权重。",
-        aligned: true,
-      },
+  tabs.forEach((t,i)=>{
+    t.onclick=()=>activate(t);
+    t.onkeydown=e=>{
+      const j={ArrowLeft:(i+2)%3,ArrowRight:(i+1)%3,Home:0,End:2}[e.key];
+      if(j===undefined)return;
+      e.preventDefault();activate(tabs[j]);tabs[j].focus();
     };
-
-    function renderScale(mode) {
-      const d = SIM_DATA[mode] || SIM_DATA.raw;
-      scaleBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.scaleMode === mode));
-      scaleViz.innerHTML = `
-        <div class="sv-bars">
-          ${d.rows
-            .map(
-              (r) => `
-              <div class="sv-row">
-                <span>${r.label}</span>
-                <div class="sv-track"><div class="sv-fill ${d.aligned ? "is-aligned" : ""}" style="width:${r.pct}%"></div></div>
-                <strong style="font-family:var(--font-mono);text-align:right">${r.val}</strong>
-              </div>`
-            )
-            .join("")}
-        </div>
-        <p class="sv-caption">${d.caption}</p>
-      `;
-    }
-
-    scaleBtns.forEach((b) => b.addEventListener("click", () => renderScale(b.dataset.scaleMode)));
-    renderScale("raw");
+  });
+  activate(tabs[0]);
+  function options(box,labels,start,select){
+    box.innerHTML=labels.map(l=>`<button type="button">${l}</button>`).join('');
+    const btns=[...box.children];
+    btns.forEach((b,i)=>b.onclick=()=>{
+      btns.forEach(el=>el.setAttribute('aria-pressed',el===b));
+      select(i);
+    });
+    btns[start].onclick();
   }
+
+  // Each pair is a short paraphrase of the 2026 questionnaire.
+  const themes=[
+    ['创新','11–21','岗位多，选择就多吗？','18|不同行业的就业选择有多丰富？','19|招聘岗位的数量有多充足？','把岗位数量和行业多样性分开问，能识别岗位多却集中在少数行业的情况。'],
+    ['宜居','22–32','附近有设施，就一定方便吗？','22|步行 15 分钟内，能否找到买菜和就医购药的地方？','27|步行 15 分钟内，买菜、买药和买日用品方便吗？','一题问能否到达，一题问实际体验。两类设施都有，居民仍可能觉得不方便。'],
+    ['美丽','33–44','离公园近，体验也好吗？','33|步行 10 分钟内有公园、绿地或健身绿道吗？','40|对附近公园的数量和景观品质满意吗？','可按步行范围内有无绿地分组，再看公园评价。数量与品质合在一题，无法单独归因。'],
+    ['韧性','45–54','遭遇积水后，居民怎样评价排水？','46|近一年，是否遇到严重积水影响出行？','48|对城市排水防涝和雨天路面积水情况满意吗？','把亲身遇到的事件与日常评价分开，比较有无积水经历的居民如何打分。'],
+    ['文明','55–69','见过志愿活动，就能感到邻里互助吗？','56|近一年在社区见过或参与过志愿活动吗？','64|对社区志愿服务、邻里互助的氛围满意吗？','可按是否接触过志愿活动分组。见过和参加过共用一个选项，不能由此推算参与率。'],
+    ['智慧','70–78','手机办事，难在操作还是流程？','73|线上办事能否少交重复材料、少跑部门？','74|政务应用和小程序操作起来容易吗？','先用 Q70 区分使用经历，再看流程负担与操作难度。Q78 单独考察适老体验。']
+  ];
+  const quad=[
+    ['覆盖不足','体验好','可追问是否使用配送服务或跨社区购物。'],
+    ['覆盖充分','体验好','可了解哪些设施最常用，以及营业时间是否合适。'],
+    ['覆盖不足','体验差','可先区分缺少哪类设施，再核查步行距离。'],
+    ['覆盖充分','体验差','可追问价格、营业时间和排队情况，核实不便的原因。']
+  ];
+  options(get('s6dims'),themes.map(([label,range])=>`<b>${label}城市</b><span>Q${range}</span>`),1,i=>{
+    const [name,range,title,a,b,note]=themes[i];
+    const row=q=>{const [n,s]=q.split('|');return `<p class="s6row"><small>Q${n}</small>${s}</p>`};
+    get('s6questions').innerHTML=`<small>${name}城市 · 题意简述</small><h4>${title}</h4>${row(a)}${row(b)}<p>${note}</p>`+
+      (i===1?`<details><summary>查看四象限分析思路</summary><p>示例分组，未计算实际占比。向右覆盖更充分，向上满意度更高。</p><div class="s6quad" id="s6quad"></div><p id="s6explain"></p><p>Q22 两类都有算充分，只有一类或都没有算不足。Q27 满意及以上归为体验好，不满意及以下归为体验差。「一般」「不了解」「不清楚」另计。</p></details>`:'');
+    if(i===1)options(get('s6quad'),quad.map(([x,y])=>x+'<b>'+y+'</b>'),3,k=>get('s6explain').textContent=quad[k][2]);
+  });
+
+  const method=get('s6method');
+  const table=(cols,rows)=>`<table><thead><tr>${cols.map(c=>'<th>'+c+'</th>').join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody></table>`;
+  options(get('s6gov'),['城市名称','字段对齐','题项演变'],0,i=>{
+    if(!i){
+      method.innerHTML=`<div class="s6grid"><div><small>2025 年 · 城市字段</small><h4>只搜「西安」，会漏掉多少条？</h4>
+        <p>同一座城市有四种写法。去掉首尾空格后，我分别按原名和别名统计。</p><div class="s6group" id="s6alias"></div></div>
+        <div><div class="s6big">483 → <strong>1,123</strong></div><b id="s6count"></b><p id="s6names"></p><p>原始记录未去重、未筛选有效卷。</p></div></div>`;
+      options(get('s6alias'),['精确匹配','合并别名'],1,j=>{
+        get('s6count').textContent=j?'多匹配 640 条原始记录':'仅匹配 483 条原始记录';
+        get('s6names').textContent=j?'西安、西安市、陕西西安、陕西省西安市':'只统计填写「西安」的记录';
+        method.querySelector('.s6big').classList.toggle('exact',!j);
+      });
+    }else if(i===1){
+      method.innerHTML=`<h4>城市名称在哪一列？</h4><p>我先核对题意，再将不同列的城市名称映射到同一字段 city。</p>`+
+      table(['年度','总列数','城市字段','原始记录'],[['2024','37','第 7 列','60,208'],['2025','49','第 8 列','74,793'],['2026','88','第 14 列','24,363']]);
+    }else{
+      method.innerHTML=`<h4>就业机会能直接算同比吗？</h4>`+table(['年度','题号','测量内容'],[['2024','Q08','机会数量、选择和求职结果'],['2025','Q09','种类与获取难度'],['2026','Q18 / Q19','行业选择和岗位数量分开问']])+
+      `<p>题意改变后，即使统一分值，仍应分年展示。</p><details><summary>排序题改成多选题后怎么算？</summary><p>2024 年 Q30 全量排序，2025 年 Q41 选前三并排序，2026 年 Q80 最多勾选三项。最后一题只能统计提及频率，不能与排序加权分混算。</p></details>`;
+    }
+  });
+
+  // 2025 chapter 9, figures 9-4, 9-9 and 9-6 respectively.
+  const scores=[[
+        { name: "1–3 年", survival: 3.636, opportunity: 3.716, identity: 3.357 },
+        { name: "3–10 年", survival: 3.559, opportunity: 3.606, identity: 3.323 },
+        { name: "10 年以上", survival: 3.604, opportunity: 3.726, identity: 3.366 },
+      ],
+[
+        { name: "低收入", survival: 3.529, opportunity: 3.671, identity: 3.315 },
+        { name: "中低收入", survival: 3.637, opportunity: 3.732, identity: 3.363 },
+        { name: "中高收入", survival: 3.736, opportunity: 3.772, identity: 3.427 },
+        { name: "高收入", survival: 3.491, opportunity: 3.508, identity: 3.337 },
+      ],
+[
+        { name: "18–34 岁", survival: 3.563, opportunity: 3.634, identity: 3.319 },
+        { name: "34–54 岁", survival: 3.607, opportunity: 3.716, identity: 3.339 },
+        { name: "55 岁以上", survival: 3.413, opportunity: 3.431, identity: 3.252 },
+      ]];
+  const metrics=['发展机会','生存需要','精神认同'];
+  const fields=['opportunity','survival','identity'];
+  const findings=[
+    ['居住 3–10 年的群体对发展机会评分最低。','居住 1–3 年的群体对生存需要评分最高。','三组的精神认同评分接近，居住 3–10 年的群体略低。'],
+    ['发展机会评分在中高收入组最高，高收入组最低。','中高收入组对生存需要评分最高，高收入组最低。','中高收入组的精神认同评分最高，低收入组最低。'],
+    ['55 岁以上组对发展机会评分最低。','34–54 岁组对生存需要评分最高。','青年组和中年组的精神认同评分相近，55 岁以上组略低。']
+  ];
+  let group=0,metric=0;
+  function plot(){
+    const data=scores[group],vals=data.map(r=>r[fields[metric]]);
+    const hi=Math.max(...vals),lo=Math.min(...vals);
+    get('s6chart').innerHTML=`<div><small>2025 年 · ${metrics[metric]}均分（满分 5 分）</small>
+      ${data.map((r,i)=>`<button type="button" class="s6dot" style="--point:${(vals[i]-3.2)/.6*100}%" aria-label="${r.name}，${vals[i].toFixed(3)} 分"><span>${r.name}</span><i></i><b>${(Math.round(vals[i]*1000/10)/100).toFixed(2)}</b></button>`).join('')}
+      <div class="s6axis"><span>3.2</span><span>3.5</span><span>3.8</span></div>
+      <p id="s6precise">点选各组查看三位小数</p></div>
+      <div><small>组间最高与最低相差 ${(hi-lo).toFixed(3)} 分</small><h4>${findings[group][metric]}</h4>
+      <p>${['这些评分来自不同居民，不能据此推断同一个人住得越久，评价就越低。','各组收入不同，职业和所在城市也可能不同，不能单独归因于收入。','书稿两组都包含 34 岁，分界待核对。评分差异不能说明具体原因。'][group]}</p>
+      <details><summary>查看完整数据与来源</summary>${table(['群体',...metrics],data.map(r=>[r.name,...fields.map(f=>r[f].toFixed(3))]))}
+      <p>《面向中国式现代化的城市高质量发展综合评价 2025》第九章图 9-${[4,9,6][group]} 对应正文。仅比较分组均值，未检验统计显著性。</p></details></div>`;
+    get('s6chart').querySelectorAll('button').forEach((btn,i)=>{
+      btn.onclick=btn.onfocus=btn.onmouseenter=()=>{
+        get('s6precise').textContent=data[i].name+' · '+metrics[metric]+' '+vals[i].toFixed(3)+' 分';
+      };
+    });
+  }
+  options(get('s6seg'),['居住时长','收入','年龄'],0,i=>{group=i;plot()});
+  options(get('s6metric'),metrics,0,i=>{metric=i;plot()});
 }
 
-/* --------------------------------------------------------------------------
-   7B. High-Precision 34-Province Dynamic National Map in #act-data
-   -------------------------------------------------------------------------- */
 function initChinaMapBanner() {
   const canvas = document.getElementById("chinaMapCanvas");
   const tagEl = document.getElementById("cmbTag");
@@ -1428,114 +1470,6 @@ function initChinaMapBanner() {
   requestAnimationFrame(draw);
 }
 
-/* --------------------------------------------------------------------------
-   7. Cross-Year Indicator Comparability Cases (Based on data_dictionary.md)
-   -------------------------------------------------------------------------- */
-function initComparabilityCases() {
-  const stage = document.getElementById("compStage");
-  const tabs = document.querySelectorAll("[data-comp]");
-  if (!stage || !tabs.length) return;
-
-  const VIEWS = {
-    employment: `
-      <div class="comp-flow is-branch">
-        <div class="cf-col">
-          <span class="cf-year">2024 · <code>q08</code></span>
-          <h4>单题综合评价</h4>
-          <p class="cf-quote">“就业机会丰富，就业选择多样，能够寻得满意的工作。”</p>
-          <span class="cf-meta">同时涵盖机会数量、多样性与个人满意度</span>
-        </div>
-
-        <div class="cf-arrow" aria-hidden="true">→</div>
-
-        <div class="cf-col">
-          <span class="cf-year">2025 · <code>q09</code></span>
-          <h4>聚焦丰富度与获取性</h4>
-          <p class="cf-quote">“该城市提供了种类丰富且易于获取的就业机会。”</p>
-          <span class="cf-meta">去除了“寻得满意工作”的主观结果判断</span>
-        </div>
-
-        <div class="cf-branch-conn" aria-hidden="true">
-          <svg viewBox="0 0 36 140" preserveAspectRatio="none">
-            <path d="M 0 70 C 18 70, 18 32, 36 32" fill="none" stroke="currentColor" stroke-width="1.6" />
-            <path d="M 0 70 C 18 70, 18 108, 36 108" fill="none" stroke="currentColor" stroke-width="1.6" />
-          </svg>
-        </div>
-
-        <div class="cf-split">
-          <div class="cf-col is-split-node">
-            <span class="cf-year">2026 · <code>q18</code></span>
-            <h4>行业选择多样性</h4>
-            <p class="cf-quote">“本市不同行业领域的就业选择多样程度”</p>
-          </div>
-          <div class="cf-col is-split-node">
-            <span class="cf-year">2026 · <code>q19</code></span>
-            <h4>岗位数量丰富度</h4>
-            <p class="cf-quote">“本市招聘岗位的数量丰富程度”</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="comp-judgment">
-        <div>
-          <strong>分析判断</strong>
-          <p>不同年份的题项衡量维度发生变化，直接合并计算同比可能产生误导；仅统一评分范围也无法自动消除题意差异。</p>
-        </div>
-        <div>
-          <strong>建议处理</strong>
-          <p>保留原始题项并分年度展示；仅对定义一致的维度进一步核查后，再开展跨期比较。</p>
-        </div>
-      </div>
-    `,
-    concerns: `
-      <div class="comp-grid-3">
-        <div class="cf-col">
-          <span class="cf-year">2024 · <code>q30</code></span>
-          <h4>全量排序题</h4>
-          <p class="cf-quote">“请您将该城市发展中最关心的问题从高到低排序。”</p>
-          <span class="cf-meta">产出完整顺位优先级</span>
-        </div>
-        <div class="cf-col">
-          <span class="cf-year">2025 · <code>q41</code></span>
-          <h4>前三项排序题</h4>
-          <p class="cf-quote">“最迫切需要解决或改善的三个方面是什么？（按重要性由高到低排序）”</p>
-          <span class="cf-meta">产出 Top 3 优先级顺位</span>
-        </div>
-        <div class="cf-col is-highlight">
-          <span class="cf-year">2026 · <code>q80</code></span>
-          <h4>最多三项多选题</h4>
-          <p class="cf-quote">“您最关心的城市建设方面（可多选，最多 3 项）”</p>
-          <span class="cf-meta">仅产出勾选频率，无顺位权重</span>
-        </div>
-      </div>
-
-      <div class="comp-judgment">
-        <div>
-          <strong>分析判断</strong>
-          <p>排序题反映的是「相对优先级」，多选题反映的是「勾选覆盖频率」。两者统计含义不同，不宜直接混算跨年排名变化。</p>
-        </div>
-        <div>
-          <strong>建议处理</strong>
-          <p>按题型分段解读：2024–2025 可在 Top 3 入选口径下做辅助核对，2026 多选题单独按提及频次展示，不与往年排序加权分合并。</p>
-        </div>
-      </div>
-    `,
-  };
-
-  function render(key) {
-    tabs.forEach((t) => {
-      const act = t.dataset.comp === key;
-      t.classList.toggle("is-active", act);
-      t.setAttribute("aria-selected", String(act));
-    });
-    stage.classList.remove("is-entered");
-    stage.innerHTML = VIEWS[key] || VIEWS.employment;
-    requestAnimationFrame(() => stage.classList.add("is-entered"));
-  }
-
-  tabs.forEach((t) => t.addEventListener("click", () => render(t.dataset.comp)));
-  render("employment");
-}
 
 function initExplainableMapper() {
   const drawer = document.getElementById("mapperDrawer");
